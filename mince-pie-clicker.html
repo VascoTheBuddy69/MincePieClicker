@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mince Pie Clicker - Christmas Cookie Clicker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #8b1a1a 0%, #c92a2a 50%, #8b1a1a 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Snowflakes animation */
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            color: white;
+            font-size: 1em;
+            opacity: 0.8;
+            animation: fall linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh);
+            }
+        }
+
+        /* Navigation */
+        .nav-bar {
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            position: relative;
+            z-index: 10;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: #ffeb3b;
+            transform: translateY(-2px);
+        }
+
+        .nav-btn.active {
+            background: #ffeb3b;
+            color: #8b1a1a;
+            border-color: #ffeb3b;
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+            min-height: calc(100vh - 70px);
+            padding: 20px;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 90%;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            padding: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .game-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            border: 2px solid rgba(255, 255, 255, 0.18);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5em;
+            color: #ffeb3b;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            margin-bottom: 20px;
+        }
+
+        .stats {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .score {
+            font-size: 2em;
+            color: #ffeb3b;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .per-second {
+            font-size: 1.2em;
+            color: #4caf50;
+            margin-top: 10px;
+        }
+
+        .pie-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 30px 0;
+        }
+
+        .pie {
+            width: 250px;
+            height: 250px;
+            font-size: 200px;
+            cursor: pointer;
+            transition: transform 0.1s;
+            user-select: none;
+            filter: drop-shadow(0 0 20px rgba(255, 235, 59, 0.5));
+        }
+
+        .pie:hover {
+            transform: scale(1.1);
+        }
+
+        .pie:active {
+            transform: scale(0.95);
+        }
+
+        .click-effect {
+            position: absolute;
+            font-size: 2em;
+            color: #ffeb3b;
+            font-weight: bold;
+            pointer-events: none;
+            animation: floatUp 1s ease-out forwards;
+        }
+
+        @keyframes floatUp {
+            to {
+                opacity: 0;
+                transform: translateY(-100px);
+            }
+        }
+
+        .shop-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            border: 2px solid rgba(255, 255, 255, 0.18);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .shop-section h2 {
+            text-align: center;
+            color: #ffeb3b;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .upgrade {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .upgrade:hover {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: #ffeb3b;
+            transform: translateX(5px);
+        }
+
+        .upgrade.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .upgrade.disabled:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: transparent;
+            transform: none;
+        }
+
+        .upgrade-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .upgrade-name {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #ffeb3b;
+        }
+
+        .upgrade-count {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .upgrade-info {
+            font-size: 0.9em;
+            color: #ccc;
+            margin-bottom: 5px;
+        }
+
+        .upgrade-cost {
+            font-weight: bold;
+            color: #4caf50;
+            font-size: 1.1em;
+        }
+
+        .upgrade-cost.expensive {
+            color: #ff6b6b;
+        }
+
+        /* Minigame Styles */
+        .minigame-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            border: 2px solid rgba(255, 255, 255, 0.18);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .game-canvas {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            margin: 20px auto;
+            display: block;
+            cursor: crosshair;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            font-size: 1.3em;
+        }
+
+        .game-info div {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px 20px;
+            border-radius: 10px;
+        }
+
+        .game-btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            display: block;
+            margin: 20px auto;
+            transition: all 0.3s;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+        }
+
+        .game-btn:hover {
+            background: #45a049;
+            transform: scale(1.05);
+        }
+
+        .game-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .game-description {
+            text-align: center;
+            font-size: 1.1em;
+            margin: 20px 0;
+            color: #ffeb3b;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            .nav-bar {
+                padding: 10px;
+            }
+            .nav-btn {
+                padding: 8px 15px;
+                font-size: 0.9em;
+            }
+        }
+
+        /* Custom scrollbar */
+        .shop-section::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .shop-section::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .shop-section::-webkit-scrollbar-thumb {
+            background: rgba(255, 235, 59, 0.5);
+            border-radius: 10px;
+        }
+
+        .shop-section::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 235, 59, 0.7);
+        }
+    </style>
+</head>
+<body>
+    <!-- Snowflakes -->
+    <div class="snowflakes" id="snowflakes"></div>
+
+    <!-- Navigation -->
+    <div class="nav-bar">
+        <button class="nav-btn active" onclick="switchScreen('home')">🏠 Home</button>
+        <button class="nav-btn" onclick="switchScreen('snowball')">⚪ Snowball Fight</button>
+        <button class="nav-btn" onclick="switchScreen('presents')">🎁 Present Catch</button>
+        <button class="nav-btn" onclick="switchScreen('reindeer')">🦌 Reindeer Race</button>
+    </div>
+
+    <!-- Home Screen -->
+    <div class="screen active" id="home-screen">
+        <div class="container">
+            <div class="game-section">
+                <h1>🎄 Mince Pie Clicker 🎄</h1>
+
+                <div class="stats">
+                    <div class="score">
+                        <span id="pieCount">0</span> 🥧
+                    </div>
+                    <div class="per-second">
+                        per second: <span id="perSecond">0</span> 🥧/s
+                    </div>
+                </div>
+
+                <div class="pie-container">
+                    <div class="pie" id="mainPie" onclick="clickPie()">🥧</div>
+                </div>
+            </div>
+
+            <div class="shop-section">
+                <h2>🎁 Upgrades Shop 🎁</h2>
+                <div id="upgradesContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Snowball Fight Minigame -->
+    <div class="screen" id="snowball-screen">
+        <div class="minigame-container">
+            <h1>⚪ Snowball Fight! ⚪</h1>
+            <p class="game-description">Click the snowmen before time runs out! Each hit earns you pies!</p>
+
+            <div class="game-info">
+                <div>Time: <span id="snowball-time">30</span>s</div>
+                <div>Score: <span id="snowball-score">0</span> 🥧</div>
+                <div>Hits: <span id="snowball-hits">0</span></div>
+            </div>
+
+            <canvas id="snowball-canvas" class="game-canvas" width="700" height="500"></canvas>
+
+            <button class="game-btn" id="snowball-start" onclick="startSnowballGame()">Start Game</button>
+        </div>
+    </div>
+
+    <!-- Present Catch Minigame -->
+    <div class="screen" id="presents-screen">
+        <div class="minigame-container">
+            <h1>🎁 Present Catch! 🎁</h1>
+            <p class="game-description">Move Santa to catch falling presents! Don't let them hit the ground!</p>
+
+            <div class="game-info">
+                <div>Time: <span id="present-time">45</span>s</div>
+                <div>Score: <span id="present-score">0</span> 🥧</div>
+                <div>Caught: <span id="present-caught">0</span></div>
+            </div>
+
+            <canvas id="present-canvas" class="game-canvas" width="700" height="500"></canvas>
+
+            <button class="game-btn" id="present-start" onclick="startPresentGame()">Start Game</button>
+        </div>
+    </div>
+
+    <!-- Reindeer Race Minigame -->
+    <div class="screen" id="reindeer-screen">
+        <div class="minigame-container">
+            <h1>🦌 Reindeer Race! 🦌</h1>
+            <p class="game-description">Click to make your reindeer jump over obstacles! How far can you go?</p>
+
+            <div class="game-info">
+                <div>Distance: <span id="reindeer-distance">0</span>m</div>
+                <div>Score: <span id="reindeer-score">0</span> 🥧</div>
+                <div>Lives: <span id="reindeer-lives">3</span> ❤️</div>
+            </div>
+
+            <canvas id="reindeer-canvas" class="game-canvas" width="700" height="400"></canvas>
+
+            <button class="game-btn" id="reindeer-start" onclick="startReindeerGame()">Start Game</button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== MAIN GAME ====================
+        let pies = 0;
+        let piesPerSecond = 0;
+        let clickPower = 1;
+
+        const upgrades = [
+            {
+                id: 'cursor',
+                name: '👆 Santa\'s Helper',
+                baseProduction: 0.1,
+                baseCost: 15,
+                count: 0,
+                description: 'A helpful elf clicks for you'
+            },
+            {
+                id: 'grandma',
+                name: '👵 Christmas Grandma',
+                baseProduction: 1,
+                baseCost: 100,
+                count: 0,
+                description: 'Bakes pies automatically'
+            },
+            {
+                id: 'oven',
+                name: '🔥 Festive Oven',
+                baseProduction: 8,
+                baseCost: 1100,
+                count: 0,
+                description: 'Bakes multiple pies at once'
+            },
+            {
+                id: 'factory',
+                name: '🏭 Pie Factory',
+                baseProduction: 47,
+                baseCost: 12000,
+                count: 0,
+                description: 'Industrial pie production'
+            },
+            {
+                id: 'santa',
+                name: '🎅 Santa\'s Workshop',
+                baseProduction: 260,
+                baseCost: 130000,
+                count: 0,
+                description: 'Santa himself makes pies'
+            },
+            {
+                id: 'reindeer',
+                name: '🦌 Flying Reindeer',
+                baseProduction: 1400,
+                baseCost: 1400000,
+                count: 0,
+                description: 'Delivers pies from the sky'
+            },
+            {
+                id: 'elf',
+                name: '🧝 Elf Colony',
+                baseProduction: 7800,
+                baseCost: 20000000,
+                count: 0,
+                description: 'An entire colony of baking elves'
+            },
+            {
+                id: 'magic',
+                name: '✨ Christmas Magic',
+                baseProduction: 44000,
+                baseCost: 330000000,
+                count: 0,
+                description: 'Pure Christmas magic materializes pies'
+            }
+        ];
+
+        function getUpgradeCost(upgrade) {
+            return Math.floor(upgrade.baseCost * Math.pow(1.15, upgrade.count));
+        }
+
+        function getUpgradeProduction(upgrade) {
+            return upgrade.baseProduction * upgrade.count;
+        }
+
+        function clickPie() {
+            pies += clickPower;
+            updateDisplay();
+
+            const clickEffect = document.createElement('div');
+            clickEffect.className = 'click-effect';
+            clickEffect.textContent = '+' + clickPower;
+            clickEffect.style.left = (event.clientX - 20) + 'px';
+            clickEffect.style.top = (event.clientY - 20) + 'px';
+            clickEffect.style.position = 'fixed';
+            document.body.appendChild(clickEffect);
+
+            setTimeout(() => clickEffect.remove(), 1000);
+        }
+
+        function buyUpgrade(upgradeId) {
+            const upgrade = upgrades.find(u => u.id === upgradeId);
+            const cost = getUpgradeCost(upgrade);
+
+            if (pies >= cost) {
+                pies -= cost;
+                upgrade.count++;
+                calculatePiesPerSecond();
+                updateDisplay();
+            }
+        }
+
+        function calculatePiesPerSecond() {
+            piesPerSecond = 0;
+            upgrades.forEach(upgrade => {
+                piesPerSecond += getUpgradeProduction(upgrade);
+            });
+        }
+
+        function updateDisplay() {
+            document.getElementById('pieCount').textContent = Math.floor(pies).toLocaleString();
+            document.getElementById('perSecond').textContent = piesPerSecond.toFixed(1);
+            updateShop();
+        }
+
+        function updateShop() {
+            const container = document.getElementById('upgradesContainer');
+            container.innerHTML = '';
+
+            upgrades.forEach(upgrade => {
+                const cost = getUpgradeCost(upgrade);
+                const canAfford = pies >= cost;
+                const production = upgrade.baseProduction;
+
+                const upgradeDiv = document.createElement('div');
+                upgradeDiv.className = 'upgrade' + (canAfford ? '' : ' disabled');
+                upgradeDiv.onclick = () => buyUpgrade(upgrade.id);
+
+                upgradeDiv.innerHTML = `
+                    <div class="upgrade-header">
+                        <span class="upgrade-name">${upgrade.name}</span>
+                        <span class="upgrade-count">${upgrade.count}</span>
+                    </div>
+                    <div class="upgrade-info">${upgrade.description}</div>
+                    <div class="upgrade-info">Produces ${production.toFixed(1)} pies/sec</div>
+                    <div class="upgrade-cost ${canAfford ? '' : 'expensive'}">
+                        Cost: ${cost.toLocaleString()} 🥧
+                    </div>
+                `;
+
+                container.appendChild(upgradeDiv);
+            });
+        }
+
+        setInterval(() => {
+            pies += piesPerSecond / 10;
+            updateDisplay();
+        }, 100);
+
+        function createSnowflakes() {
+            const snowflakesContainer = document.getElementById('snowflakes');
+            for (let i = 0; i < 50; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.className = 'snowflake';
+                snowflake.textContent = '❄';
+                snowflake.style.left = Math.random() * 100 + '%';
+                snowflake.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                snowflake.style.animationDelay = Math.random() * 5 + 's';
+                snowflake.style.fontSize = (Math.random() * 10 + 10) + 'px';
+                snowflakesContainer.appendChild(snowflake);
+            }
+        }
+
+        // ==================== SCREEN SWITCHING ====================
+        function switchScreen(screenName) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+            document.getElementById(screenName + '-screen').classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // ==================== SNOWBALL FIGHT GAME ====================
+        let snowballGame = {
+            active: false,
+            canvas: null,
+            ctx: null,
+            time: 30,
+            score: 0,
+            hits: 0,
+            targets: [],
+            interval: null,
+            spawnInterval: null,
+            timerInterval: null
+        };
+
+        function startSnowballGame() {
+            snowballGame.canvas = document.getElementById('snowball-canvas');
+            snowballGame.ctx = snowballGame.canvas.getContext('2d');
+            snowballGame.active = true;
+            snowballGame.time = 30;
+            snowballGame.score = 0;
+            snowballGame.hits = 0;
+            snowballGame.targets = [];
+
+            document.getElementById('snowball-start').disabled = true;
+            document.getElementById('snowball-time').textContent = 30;
+            document.getElementById('snowball-score').textContent = 0;
+            document.getElementById('snowball-hits').textContent = 0;
+
+            snowballGame.interval = setInterval(updateSnowballGame, 1000 / 60);
+            snowballGame.spawnInterval = setInterval(spawnSnowballTarget, 800);
+            snowballGame.timerInterval = setInterval(() => {
+                if (!snowballGame.active) return;
+                snowballGame.time--;
+                document.getElementById('snowball-time').textContent = snowballGame.time;
+                if (snowballGame.time <= 0) {
+                    endSnowballGame();
+                }
+            }, 1000);
+
+            snowballGame.canvas.onclick = clickSnowballCanvas;
+        }
+
+        function spawnSnowballTarget() {
+            if (!snowballGame.active) return;
+
+            snowballGame.targets.push({
+                x: Math.random() * (snowballGame.canvas.width - 60) + 30,
+                y: Math.random() * (snowballGame.canvas.height - 60) + 30,
+                size: 50,
+                life: 180
+            });
+        }
+
+        function clickSnowballCanvas(e) {
+            if (!snowballGame.active) return;
+
+            const rect = snowballGame.canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            for (let i = snowballGame.targets.length - 1; i >= 0; i--) {
+                const target = snowballGame.targets[i];
+                const dist = Math.hypot(x - target.x, y - target.y);
+
+                if (dist < target.size / 2) {
+                    const pieReward = Math.floor(10 + Math.random() * 10);
+                    snowballGame.score += pieReward;
+                    snowballGame.hits++;
+                    snowballGame.targets.splice(i, 1);
+                    break;
+                }
+            }
+        }
+
+        function updateSnowballGame() {
+            if (!snowballGame.active) return;
+
+            const ctx = snowballGame.ctx;
+            ctx.clearRect(0, 0, snowballGame.canvas.width, snowballGame.canvas.height);
+
+            // Draw targets
+            for (let i = snowballGame.targets.length - 1; i >= 0; i--) {
+                const target = snowballGame.targets[i];
+                target.life--;
+                if (target.life <= 0) {
+                    snowballGame.targets.splice(i, 1);
+                    continue;
+                }
+
+                const alpha = target.life / 180;
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.font = '50px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('⛄', target.x, target.y);
+                ctx.restore();
+            }
+
+            // Update UI
+            document.getElementById('snowball-score').textContent = snowballGame.score;
+            document.getElementById('snowball-hits').textContent = snowballGame.hits;
+        }
+
+        function endSnowballGame() {
+            snowballGame.active = false;
+            clearInterval(snowballGame.interval);
+            clearInterval(snowballGame.spawnInterval);
+            clearInterval(snowballGame.timerInterval);
+
+            pies += snowballGame.score;
+            updateDisplay();
+
+            snowballGame.ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+            snowballGame.ctx.fillRect(0, 0, snowballGame.canvas.width, snowballGame.canvas.height);
+            snowballGame.ctx.fillStyle = '#ffeb3b';
+            snowballGame.ctx.font = 'bold 40px Arial';
+            snowballGame.ctx.textAlign = 'center';
+            snowballGame.ctx.fillText('Game Over!', snowballGame.canvas.width / 2, 200);
+            snowballGame.ctx.font = '30px Arial';
+            snowballGame.ctx.fillText(`You earned ${snowballGame.score} pies!`, snowballGame.canvas.width / 2, 280);
+
+            document.getElementById('snowball-start').disabled = false;
+        }
+
+        // ==================== PRESENT CATCH GAME ====================
+        let presentGame = {
+            active: false,
+            canvas: null,
+            ctx: null,
+            time: 45,
+            score: 0,
+            caught: 0,
+            santa: { x: 350, y: 450, width: 60, height: 60 },
+            presents: [],
+            interval: null,
+            spawnInterval: null,
+            timerInterval: null
+        };
+
+        function startPresentGame() {
+            presentGame.canvas = document.getElementById('present-canvas');
+            presentGame.ctx = presentGame.canvas.getContext('2d');
+            presentGame.active = true;
+            presentGame.time = 45;
+            presentGame.score = 0;
+            presentGame.caught = 0;
+            presentGame.presents = [];
+            presentGame.santa.x = 350;
+
+            document.getElementById('present-start').disabled = true;
+
+            presentGame.interval = setInterval(updatePresentGame, 1000 / 60);
+            presentGame.spawnInterval = setInterval(spawnPresent, 1000);
+            presentGame.timerInterval = setInterval(() => {
+                presentGame.time--;
+                document.getElementById('present-time').textContent = presentGame.time;
+                if (presentGame.time <= 0) endPresentGame();
+            }, 1000);
+
+            presentGame.canvas.onmousemove = moveSanta;
+        }
+
+        function spawnPresent() {
+            if (!presentGame.active) return;
+
+            presentGame.presents.push({
+                x: Math.random() * (presentGame.canvas.width - 40) + 20,
+                y: -40,
+                width: 40,
+                height: 40,
+                speed: 2 + Math.random() * 2
+            });
+        }
+
+        function moveSanta(e) {
+            if (!presentGame.active) return;
+
+            const rect = presentGame.canvas.getBoundingClientRect();
+            presentGame.santa.x = e.clientX - rect.left - presentGame.santa.width / 2;
+
+            // Keep santa in bounds
+            if (presentGame.santa.x < 0) presentGame.santa.x = 0;
+            if (presentGame.santa.x > presentGame.canvas.width - presentGame.santa.width) {
+                presentGame.santa.x = presentGame.canvas.width - presentGame.santa.width;
+            }
+        }
+
+        function updatePresentGame() {
+            if (!presentGame.active) return;
+
+            const ctx = presentGame.ctx;
+            ctx.clearRect(0, 0, presentGame.canvas.width, presentGame.canvas.height);
+
+            // Draw santa
+            ctx.font = '60px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('🎅', presentGame.santa.x + 30, presentGame.santa.y + 40);
+
+            // Update and draw presents
+            for (let i = presentGame.presents.length - 1; i >= 0; i--) {
+                const present = presentGame.presents[i];
+                present.y += present.speed;
+
+                // Check collision with santa
+                if (present.y + present.height > presentGame.santa.y &&
+                    present.y < presentGame.santa.y + presentGame.santa.height &&
+                    present.x + present.width > presentGame.santa.x &&
+                    present.x < presentGame.santa.x + presentGame.santa.width) {
+
+                    const pieReward = Math.floor(5 + Math.random() * 10);
+                    presentGame.score += pieReward;
+                    presentGame.caught++;
+                    presentGame.presents.splice(i, 1);
+                    continue;
+                }
+
+                // Remove if off screen
+                if (present.y > presentGame.canvas.height) {
+                    presentGame.presents.splice(i, 1);
+                    continue;
+                }
+
+                // Draw present
+                ctx.font = '40px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('🎁', present.x + 20, present.y + 30);
+            }
+
+            // Update UI
+            document.getElementById('present-score').textContent = presentGame.score;
+            document.getElementById('present-caught').textContent = presentGame.caught;
+        }
+
+        function endPresentGame() {
+            presentGame.active = false;
+            clearInterval(presentGame.interval);
+            clearInterval(presentGame.spawnInterval);
+            clearInterval(presentGame.timerInterval);
+
+            pies += presentGame.score;
+            updateDisplay();
+
+            presentGame.ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+            presentGame.ctx.fillRect(0, 0, presentGame.canvas.width, presentGame.canvas.height);
+            presentGame.ctx.fillStyle = '#ffeb3b';
+            presentGame.ctx.font = 'bold 40px Arial';
+            presentGame.ctx.textAlign = 'center';
+            presentGame.ctx.fillText('Game Over!', presentGame.canvas.width / 2, 200);
+            presentGame.ctx.font = '30px Arial';
+            presentGame.ctx.fillText(`You earned ${presentGame.score} pies!`, presentGame.canvas.width / 2, 280);
+
+            document.getElementById('present-start').disabled = false;
+        }
+
+        // ==================== REINDEER RACE GAME ====================
+        let reindeerGame = {
+            active: false,
+            canvas: null,
+            ctx: null,
+            distance: 0,
+            score: 0,
+            lives: 3,
+            reindeer: { x: 600, y: 250, width: 50, height: 50, jumping: false, velocity: 0 },
+            obstacles: [],
+            interval: null,
+            spawnInterval: null,
+            speed: 5
+        };
+
+        function startReindeerGame() {
+            reindeerGame.canvas = document.getElementById('reindeer-canvas');
+            reindeerGame.ctx = reindeerGame.canvas.getContext('2d');
+            reindeerGame.active = true;
+            reindeerGame.distance = 0;
+            reindeerGame.score = 0;
+            reindeerGame.lives = 3;
+            reindeerGame.obstacles = [];
+            reindeerGame.reindeer.x = 600;
+            reindeerGame.reindeer.y = 250;
+            reindeerGame.reindeer.jumping = false;
+            reindeerGame.reindeer.velocity = 0;
+            reindeerGame.speed = 5;
+
+            document.getElementById('reindeer-start').disabled = true;
+
+            reindeerGame.interval = setInterval(updateReindeerGame, 1000 / 60);
+            reindeerGame.spawnInterval = setInterval(spawnObstacle, 1500);
+
+            reindeerGame.canvas.onclick = jumpReindeer;
+            document.addEventListener('keydown', (e) => {
+                if (e.code === 'Space' && reindeerGame.active) jumpReindeer();
+            });
+        }
+
+        function jumpReindeer() {
+            if (!reindeerGame.active || reindeerGame.reindeer.jumping) return;
+
+            reindeerGame.reindeer.jumping = true;
+            reindeerGame.reindeer.velocity = -12;
+        }
+
+        function spawnObstacle() {
+            if (!reindeerGame.active) return;
+
+            reindeerGame.obstacles.push({
+                x: -40,
+                y: 280,
+                width: 40,
+                height: 50
+            });
+        }
+
+        function updateReindeerGame() {
+            if (!reindeerGame.active) return;
+
+            const ctx = reindeerGame.ctx;
+            ctx.clearRect(0, 0, reindeerGame.canvas.width, reindeerGame.canvas.height);
+
+            // Draw ground
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.fillRect(0, 330, reindeerGame.canvas.width, 2);
+
+            // Update reindeer
+            if (reindeerGame.reindeer.jumping) {
+                reindeerGame.reindeer.velocity += 0.6;
+                reindeerGame.reindeer.y += reindeerGame.reindeer.velocity;
+
+                if (reindeerGame.reindeer.y >= 250) {
+                    reindeerGame.reindeer.y = 250;
+                    reindeerGame.reindeer.jumping = false;
+                    reindeerGame.reindeer.velocity = 0;
+                }
+            }
+
+            // Draw reindeer
+            ctx.font = '50px Arial';
+            ctx.fillText('🦌', reindeerGame.reindeer.x, reindeerGame.reindeer.y + 50);
+
+            // Update and draw obstacles
+            for (let i = reindeerGame.obstacles.length - 1; i >= 0; i--) {
+                const obstacle = reindeerGame.obstacles[i];
+                obstacle.x += reindeerGame.speed;
+
+                // Check collision
+                if (obstacle.x + obstacle.width > reindeerGame.reindeer.x &&
+                    obstacle.x < reindeerGame.reindeer.x + reindeerGame.reindeer.width &&
+                    obstacle.y < reindeerGame.reindeer.y + reindeerGame.reindeer.height &&
+                    obstacle.y + obstacle.height > reindeerGame.reindeer.y) {
+
+                    reindeerGame.lives--;
+                    reindeerGame.obstacles.splice(i, 1);
+
+                    if (reindeerGame.lives <= 0) {
+                        endReindeerGame();
+                        return;
+                    }
+                    continue;
+                }
+
+                // Remove if off screen and award points
+                if (obstacle.x > reindeerGame.canvas.width) {
+                    reindeerGame.obstacles.splice(i, 1);
+                    reindeerGame.score += 10;
+                    reindeerGame.distance += 10;
+                    continue;
+                }
+
+                // Draw obstacle
+                ctx.font = '50px Arial';
+                ctx.fillText('🌲', obstacle.x, obstacle.y + 50);
+            }
+
+            // Increase difficulty
+            reindeerGame.distance += 0.1;
+            if (reindeerGame.distance % 100 < 0.2) {
+                reindeerGame.speed += 0.1;
+            }
+
+            // Update UI
+            document.getElementById('reindeer-distance').textContent = Math.floor(reindeerGame.distance);
+            document.getElementById('reindeer-score').textContent = reindeerGame.score;
+            document.getElementById('reindeer-lives').textContent = reindeerGame.lives;
+        }
+
+        function endReindeerGame() {
+            reindeerGame.active = false;
+            clearInterval(reindeerGame.interval);
+            clearInterval(reindeerGame.spawnInterval);
+
+            pies += reindeerGame.score;
+            updateDisplay();
+
+            reindeerGame.ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+            reindeerGame.ctx.fillRect(0, 0, reindeerGame.canvas.width, reindeerGame.canvas.height);
+            reindeerGame.ctx.fillStyle = '#ffeb3b';
+            reindeerGame.ctx.font = 'bold 40px Arial';
+            reindeerGame.ctx.textAlign = 'center';
+            reindeerGame.ctx.fillText('Game Over!', reindeerGame.canvas.width / 2, 150);
+            reindeerGame.ctx.font = '30px Arial';
+            reindeerGame.ctx.fillText(`Distance: ${Math.floor(reindeerGame.distance)}m`, reindeerGame.canvas.width / 2, 220);
+            reindeerGame.ctx.fillText(`You earned ${reindeerGame.score} pies!`, reindeerGame.canvas.width / 2, 270);
+
+            document.getElementById('reindeer-start').disabled = false;
+        }
+
+        // Initialize
+        createSnowflakes();
+        updateDisplay();
+    </script>
+</body>
+</html>
